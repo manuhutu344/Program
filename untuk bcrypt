@@ -1,28 +1,54 @@
-router.post("/register", (req, res)=>{
+router.post("/register", async(req, res)=>{
     const {username, password} = req.body
     if(!username || !password){
-        res.send("tolong masukan username dan password")
+        res.send("Tolong Username Dan Password Tidak Boleh Kosong")
     }else{
-    const passwords = bcrypt.hashSync(password, 10)
-    const sqlQueryCheck = "SELECT COUNT(id) as total_record FROM data WHERE username = ?"
-    db.query(sqlQueryCheck, [username], (err, result)=>{
-        if(!err){
-            if(result[0] && result[0].total_record !=0){
-                res.json({
-                    error:true,
-                    message:"User Sudah Ada"
-                })
-            }else{
-                const sqlQuery = "INSERT INTO data(username, password) VALUE (?, ?)"
-                db.query(sqlQuery, [username, passwords], (err, result)=>{
-                    if(err){
-                        console.log(err)
-                    }else{
-                        res.send(result)
-                        console.log(result)
-                    }
-                })
+        const passwords =  bcrypt.hashSync(password, 10)
+
+        const sqlQueryCheck = "SELECT COUNT(id) as total_record FROM data WHERE username = ?"
+        await db.query(sqlQueryCheck, [username], (err, result)=>{
+            if(!err){
+                if(result[0] && result[0].total_record !=0){
+                    res.json({
+                        error: true,
+                        message: "User Sudah Ada"
+                    })
+                }else{
+            const sqlQuery = "INSERT INTO data(username, password) VALUE(?, ?)"
+            db.query(sqlQuery, [username, passwords], (err, result)=>{
+                if(err){
+                    console.log(err)
+                }else{
+                    const token = jwt.sign({username, password}, "1234567890!@#$%^&*", {expiresIn: "1h"})
+                    res.send(token)
+                    console.log(result)
+                }
+            })
+                }
             }
+        })
+    }
+})
+
+
+router.post("/login", (req, res)=>{
+    const username = req.body.username
+    const password = req.body.password
+    const sql = "SELECT * FROM data WHERE username = ?"
+    db.query(sql, [username], (err, data)=>{
+        if(err) return res.json({Error: "Error Di Server"})
+        if(data.length > 0){
+            bcrypt.compare(password.toString(), data[0].password, (err, response)=>{
+                if(err) return res.json({Error: "Error compare"})
+                if(response){
+                    return res.json({Status: "Sukses"})
+                }else{
+                    return res.json({Error: "Password Tidak Cocok"})
+                }
+            })
+
+        }else{
+            return res.json({Error: "Tidak Ada Username"})
         }
     })
-}
+})
