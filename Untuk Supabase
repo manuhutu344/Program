@@ -39,6 +39,34 @@ app.post("/buat", async(req, res)=>{
 })
 
 
+app.put('/update/:id', async(req, res)=>{
+    const {id} = req.params
+    const Nama = req.body.Nama
+    const Nims = req.body.Nim
+    const Jenis_Kelamin = req.body.Jenis_Kelamin
+    const Nim = bcrypt.hashSync(Nims, 10)
+    const {error} = await supabase.from('user').update({
+        Nama,
+        Nim,
+        Jenis_Kelamin
+    })
+    .eq('id',id)
+    if(error){
+        res.send(error)
+    }
+    res.send("Update")
+})
+
+app.delete('/hapus/:id', async(req, res)=>{
+    const {id} = req.params
+    const {error} = await supabase.from('user').delete()
+    .eq('id', id)
+    if(error){
+        res.send(error)
+    }
+    res.send("Hapus")
+})
+
 app.listen(3000, ()=>{
     console.log("Server Jalan", 3000)
 })
