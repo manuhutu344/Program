@@ -67,6 +67,50 @@ app.delete('/hapus/:id', async(req, res)=>{
     res.send("Hapus")
 })
 
+app.post('/register', async(req, res)=>{
+    const {username, passwords} = req.body
+    if(!username || !passwords){
+        res.send("Tolong Masukan Semua Data")
+    }else{
+            const password = bcrypt.hashSync(passwords, 10)
+            const {data, error} = await supabase.from('data').select('*', {count: 'exact'})
+            .eq('username', username)
+            if(!error){
+                if(data[0] && data[0] !=0){
+                    res.json({
+                        error: true,
+                        message: "User Sudah Ada"
+                    })
+                }else{
+                    const {err} = await supabase.from('data').insert({
+                        username,
+                        password
+                    })
+                    if(err){
+                        console.log(err)
+                    }else{
+                        res.send('upload')
+                        console.log('upload')
+                    }
+                }
+            }
+    }
+})
+
+app.post("/login", async(req, res)=>{
+    const username = req.body.username
+    const password = req.body.password
+    const {data,error} = await supabase.from('data').select('*')
+    .eq('username', username)
+    .single()
+    if(error || !data) return res.status(400).json({error: 'username salah'})
+    const isPaswwordValid = await bcrypt.compare(password, data.password)
+    if(!isPaswwordValid) return res.status(400).json({
+        error: 'Password salah'
+    })
+    res.status(200).json({message: 'Login Berhasil'})
+})
+
 app.listen(3000, ()=>{
     console.log("Server Jalan", 3000)
 })
