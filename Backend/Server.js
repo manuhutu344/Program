@@ -4,6 +4,7 @@ const cors = require('cors')
 const PostRouter = require('./router/PostRouter')
 require('dotenv').config()
 const session = require('express-session')
+const Auth = require('./router/Auth')
 const app = express()
 
 app.use(cors())
@@ -17,6 +18,7 @@ app.use(session({
 app.use(express.json())
 app.use(bodyParser.urlencoded({extended: true}))
 app.use('/post', PostRouter)
+app.use('/auth', Auth)
 
 
 

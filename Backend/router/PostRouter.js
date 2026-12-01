@@ -13,6 +13,7 @@ router.get('/data', (req, res)=>{
     })
 })
 
+
 router.get('/user/:user_email', (req, res)=>{
     const userEmail = req.params.user_email
     const sqlQuery = "SELECT * FROM user WHERE user_email = ?"
