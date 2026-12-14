@@ -7,7 +7,10 @@ const session = require('express-session')
 const Auth = require('./router/Auth')
 const app = express()
 
-app.use(cors())
+app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true
+}))
 app.use(session({
     secret: "123456789!@#$%^&*",
     resave: false,

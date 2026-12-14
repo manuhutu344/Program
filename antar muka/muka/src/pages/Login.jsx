@@ -1,10 +1,13 @@
 import React, {useState} from 'react'
 import api from '../api'
+import {useNavigate} from 'react-router-dom'
 import { Form, Button } from 'react-bootstrap'
+import { toast } from 'react-toastify'
 
 function Login() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
+    const navigate = useNavigate()
 
 async function handleLogin(e){
     e.preventDefault()
@@ -12,6 +15,7 @@ async function handleLogin(e){
         const resp = await api.post('/auth/login', {username, password})
         if(resp.data.success){
             toast.success('Login berhasil')
+            navigate('/')
         }else{
             toast.error(resp.data.message)
         }
